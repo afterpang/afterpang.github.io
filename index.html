@@ -45,6 +45,7 @@ input:focus{outline:2px solid var(--acc);outline-offset:1px}
 .sum{margin-top:14px;padding:12px;border-radius:6px;background:var(--bg);font-size:14px;min-height:46px}
 .msg{margin-top:12px;font-size:14px}.err{color:#c0392b}.ok{color:var(--green);font-weight:700}
 .admin{display:none}
+.tel{display:flex;align-items:center;gap:8px}.tel input,.tel select{flex:1;min-width:0;padding:12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;text-align:center}.tel select{flex:0 0 92px}.tel span{color:var(--mute)}.tel select:focus,.tel input:focus{outline:2px solid var(--acc);outline-offset:1px}
 .pop{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,5,6,.6)}.pop[hidden]{display:none}.pop>div{background:var(--card);color:var(--ink);border-radius:8px;padding:30px 24px 24px;max-width:340px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)}.pop h4{margin:0 0 8px;font-size:20px}.pop p{margin:0 0 20px;color:var(--mute);font-size:14px}
 .guide{margin:0 0 18px;padding-left:20px}.guide li{margin:6px 0}
 .detail{padding-top:48px}.detail img{display:block;width:100%;height:auto;margin:0 auto;max-width:640px}
@@ -110,8 +111,8 @@ footer b{display:block;color:var(--ink);margin-bottom:4px}
       <input id="cnt" name="count" type="number" inputmode="numeric" min="1" max="10" step="1" placeholder="숫자만 입력 가능합니다. (1인당 최대 10매)">
       <label for="nm">예매자 성함</label>
       <input id="nm" name="name" type="text" autocomplete="name" placeholder="이름을 입력해주세요.">
-      <label for="ph">예매 확정 및 관람 안내사항을 전달 받을 연락처</label>
-      <input id="ph" name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="연락처를 입력해주세요. (-없이 번호만 입력)">
+      <label for="ph1">예매 확정 및 관람 안내사항을 전달 받을 연락처</label>
+      <div class="tel"><select id="ph0" aria-label="앞자리"><option>010</option><option>011</option><option>02</option><option>031</option></select><span>-</span><input id="ph1" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" aria-label="가운데 번호"><span>-</span><input id="ph2" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" aria-label="끝 번호"></div>
       <label class="chk"><input id="ag" type="checkbox"><span>예매 확인과 공연 안내를 위해 이름·연락처를 수집하며, 공연 종료 후 파기하는 데 동의합니다.</span></label>
       <div class="sum" id="sum">회차와 정보를 입력하면 여기에 요약돼요.</div>
       <button class="btn" id="go" type="submit" style="width:100%">예매 제출</button>
@@ -139,17 +140,18 @@ SHOWS.forEach(function(s,i){var b=document.createElement("button");b.type="butto
  box.appendChild(b)});
 function sum(){var c=$("cnt").value,n=$("nm").value.trim();
  $("sum").textContent=(sel===null?"회차 미선택":SHOWS[sel][0])+" · "+(c?c+"매":"매수 미입력")+(n?" · "+n:"")}
-["cnt","nm","ph"].forEach(function(i){$(i).addEventListener("input",function(){if(i==="ph")this.value=this.value.replace(/\D/g,"");sum()})});
+["cnt","nm"].forEach(function(i){$(i).addEventListener("input",sum)});
+["ph1","ph2"].forEach(function(i){$(i).addEventListener("input",function(){this.value=this.value.replace(/\D/g,"");if(i==="ph1"&&this.value.length===4)$("ph2").focus()})});
 function say(t,ok){var m=$("msg");m.textContent=t;m.className="msg "+(ok?"ok":"err")}
-function check(){var c=parseInt($("cnt").value,10),n=$("nm").value.trim(),p=$("ph").value;
+function check(){var c=parseInt($("cnt").value,10),n=$("nm").value.trim(),a=$("ph1").value,b=$("ph2").value,p=$("ph0").value+"-"+a+"-"+b;
  if(sel===null)return say("관람 회차를 선택해주세요."),null;
  if(!(c>=1))return say("예매 매수를 숫자로 입력해주세요."),null;
  if(c>10)return say("1인당 최대 10매까지 예매할 수 있습니다."),null;
  if(!n)return say("예매자 성함을 입력해주세요."),null;
- if(p.length<10||p.length>11)return say("연락처를 하이픈 없이 숫자만 정확히 입력해주세요."),null;
+ if(a.length<3||a.length>4||b.length!==4)return say("연락처를 정확히 입력해주세요. (가운데 3~4자리, 끝 4자리)"),null;
  if(!$("ag").checked)return say("개인정보 수집 안내에 동의해주세요."),null;
  return {show:SHOWS[sel][0],count:c,name:n,phone:p}}
-function reset(){sel=null;[].forEach.call(box.children,function(c){c.setAttribute("aria-pressed","false")});$("cnt").value="";$("nm").value="";$("ph").value="";$("ag").checked=false;sum()}
+function reset(){sel=null;[].forEach.call(box.children,function(c){c.setAttribute("aria-pressed","false")});$("cnt").value="";$("nm").value="";$("ph0").selectedIndex=0;$("ph1").value="";$("ph2").value="";$("ag").checked=false;sum()}
 function popup(){var d=$("pop");d.hidden=false;$("popok").focus()}
 function closepop(){$("pop").hidden=true}
 $("popok").addEventListener("click",closepop);
